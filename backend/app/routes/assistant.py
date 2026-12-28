@@ -766,6 +766,19 @@ def _execute_query_uncached(req: AssistantQueryRequest):
             r'(?:(?:please\s+)?(?:tell|show)\s+me\s+|'
             r'(?:i\s+(?:would\s+like|want)\s+to\s+know\s+))', '', q, flags=re.I)
         dataset = r'(?:(?:the|this)\s+)?(?:(?:dblp\s+)?(?:database|dataset|corpus)|dblp)'
+        entity_match = re.fullmatch(
+            r'how\s+many\s+(?:dblp\s+)?(authors|researchers|venues)'
+            r'(?:\s+does\s+' + dataset + r'\s+(?:have|contain)|'
+            r'(?:\s+are(?:\s+(?:there|stored))?)?(?:\s+in\s+' + dataset + r')?)'
+            r'[?!.]*', author_question, re.I)
+        if entity_match:
+            kind = 'venue' if entity_match.group(1).lower() == 'venues' else 'author'
+            evidence = tools.entity_count(kind)
+            count = int(evidence.row[f'{kind}_count'])
+            return _answer('answered',
+                           f"The active DBLP dataset contains {_counted(count, kind + ' record')}.",
+                           calculations=[_calculation(evidence)])
+
         corpus_match = re.fullmatch(
             r'how\s+many\s+(?:dblp\s+)?(?:(conference|journal)\s+)?(?:papers|publications)'
             r'(?:\s+does\s+' + dataset + r'\s+(?:have|contain)|'

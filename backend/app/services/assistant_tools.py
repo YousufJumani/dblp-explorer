@@ -229,6 +229,15 @@ def corpus_count(year_from: int | None = None, year_to: int | None = None,
     return Evidence('calculation', row, description, filters)
 
 
+def entity_count(kind: EntityKind) -> Evidence:
+    table, id_field, sql = {
+        'author': ('authors', 'author_id', 'SELECT count(*) AS author_count FROM authors'),
+        'venue': ('venues', 'venue_id', 'SELECT count(*) AS venue_count FROM venues'),
+    }[kind]
+    require_fields(table, {id_field})
+    return Evidence('calculation', _select(sql)[0], f'COUNT(*) over every stored {kind} record', {})
+
+
 def venue_ranking(limit: int = 10, year_from: int | None = None,
                   year_to: int | None = None) -> Evidence:
     limit = min(max(int(limit), 1), 10)

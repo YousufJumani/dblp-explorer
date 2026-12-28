@@ -680,6 +680,39 @@ class IntelligenceAPI(TestCase):
 
         self.assertNotEqual(self.ask('How many papers were published in 2020 about search?')['status'], 'answered')
 
+    def test_assistant_counts_researchers_and_venues_in_the_dataset(self):
+        overview = self.get('/api/overview')
+        for question, entity, total in (
+            ('How many researchers are there?', 'author', overview['total_authors']),
+            ('How many authors are in the database?', 'author', overview['total_authors']),
+            ('How many DBLP authors does this dataset contain?', 'author', overview['total_authors']),
+            ('How many venues are there?', 'venue', overview['total_venues']),
+            ('How many venues are stored in DBLP?', 'venue', overview['total_venues']),
+            ('Please tell me how many venues?', 'venue', overview['total_venues']),
+        ):
+            with self.subTest(question=question):
+                answer = self.ask(question)
+                self.assertEqual(answer['status'], 'answered', answer)
+                self.assertIn(f'{total:,} {entity}', answer['answer'])
+                calculation = answer['calculations'][0]
+                self.assertEqual(calculation['result'][f'{entity}_count'], total)
+                self.assertEqual(calculation['filters'], {})
+                self.assertIn('COUNT(*)', calculation['description'])
+        # A total is a count of stored records, including equal names and unused venues.
+        self.assertEqual((overview['total_authors'], overview['total_venues']), (5, 3))
+
+    def test_assistant_does_not_ignore_conditions_in_entity_count_questions(self):
+        for question in ('How many researchers are there in Berlin?',
+                         'How many authors are in the database in 2020?',
+                         'How many venues are there with more than 5 papers?',
+                         'How many researchers are there in VLDB?'):
+            with self.subTest(question=question):
+                answer = self.ask(question)
+                self.assertFalse(any(
+                    key in calculation['result'] and calculation['filters'] == {}
+                    for calculation in answer['calculations'] for key in ('author_count', 'venue_count')
+                ), answer)
+
     def test_assistant_counts_only_the_requested_paper_type(self):
         with duckdb.connect(str(self.use_fixture_copy())) as db:
             db.execute("INSERT INTO publications VALUES (10, 2000, 1, 'inproceedings', 'A talk', NULL), "
