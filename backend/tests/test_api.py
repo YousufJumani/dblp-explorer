@@ -187,11 +187,27 @@ class IntelligenceAPI(TestCase):
         self.assertEqual(v['active_years'], 4)
         self.assertEqual(v['top_authors'][0]['author_id'], 1)
         self.assertEqual(v['top_authors'][0]['papers'], 5)
+        self.assertEqual(v['top_topics'], [
+            {'topic_id': 1, 'topic_name': 'Artificial Intelligence', 'publication_count': 5},
+        ])
+
+    def test_venue_topics_are_scoped_ranked_and_limited(self):
+        with duckdb.connect(str(self.use_fixture_copy())) as db:
+            db.executemany('INSERT INTO topics(topic_id, topic_name) VALUES (?, ?)',
+                           [(i, f'Topic {i}') for i in range(3, 14)])
+            # Insert tied rows in reverse ID order; a different venue has topic 2.
+            db.executemany('INSERT INTO venue_topics VALUES (?, ?, ?, ?)',
+                           [(1, i, 4 if i >= 6 else 3, 0.0) for i in range(13, 2, -1)])
+        rows = self.get('/api/venues/1')['top_topics']
+        self.assertEqual([(r['topic_id'], r['publication_count']) for r in rows],
+                         [(1, 5)] + [(i, 4) for i in range(6, 14)] + [(3, 3)])
+        self.assertEqual(rows[1]['topic_name'], 'Topic 6')
 
     def test_empty_venue(self):
         v = self.get('/api/venues/3')
         self.assertEqual(v['total_publications'], 0)
         self.assertEqual(v['top_authors'], [])
+        self.assertEqual(v['top_topics'], [])
         self.assertIsNone(v['first_publication_year'])
 
     def test_venue_trends_keep_commas_in_repeated_names(self):
