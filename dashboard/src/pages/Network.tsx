@@ -137,7 +137,7 @@ function CoauthorPath({ source, target, name }: { source: string; target: string
   if (!path.found) return <p>{path.message} <a href={`/authors/${target}`}>View <Name>{name || 'the second researcher'}</Name></a></p>
   return <>
     <p className="note">Each count shows papers written with the person immediately above.</p>
-    <RankList items={coauthorSteps(path)} />
+    <RankList listName="coauthor path steps" items={coauthorSteps(path)} />
   </>
 }
 

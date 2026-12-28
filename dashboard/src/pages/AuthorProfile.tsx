@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, type AuthorProfile as Profile, type CareerIntelligence } from '../api'
 import { BoardButton, CsvButton, PrintButton } from '../components/Actions'
-import { RankList, RecordList } from '../components/Lists'
+import { MoreItemsButton, RankList, RecordList } from '../components/Lists'
 import { NetworkGraph } from '../components/NetworkGraph'
 import { Columns, Loading, MissingRecord, Name, PageHeader, Section, usePageTitle } from '../components/Page'
 import { usePartialNote, YearChart } from '../components/YearChart'
@@ -58,14 +58,14 @@ function Author({ id, a }: { id: string; a: Profile }) {
         </div>
         <div>
           <Section id="collaborators" title="Closest coauthors" note="Papers written together">
-            <RankList empty="No coauthors recorded." items={a.collaborators.map(c => ({ key: c.author_id, href: `/authors/${c.author_id}`, label: c.name, value: full(c.shared_papers) }))} />
+            <RankList listName="closest coauthors" empty="No coauthors recorded." items={a.collaborators.map(c => ({ key: c.author_id, href: `/authors/${c.author_id}`, label: c.name, value: full(c.shared_papers) }))} />
           </Section>
           <Section id="venues" title="Main venues">
-            <RankList empty="No venues recorded." items={a.top_venues.map(v => ({ key: v.venue_id, href: `/venues/${v.venue_id}`, label: v.name, value: full(v.papers) }))} />
+            <RankList listName="main venues" empty="No venues recorded." items={a.top_venues.map(v => ({ key: v.venue_id, href: `/venues/${v.venue_id}`, label: v.name, value: full(v.papers) }))} />
           </Section>
           {a.primary_topics && a.primary_topics.length > 0 && (
             <Section title="Topics" note="Matched from words in the titles">
-              <RankList items={a.primary_topics.map(t => ({ key: t.topic_id, href: `/topics/${t.topic_id}`, label: t.topic_name, value: full(t.publication_count) }))} />
+              <RankList listName="topics" items={a.primary_topics.map(t => ({ key: t.topic_id, href: `/topics/${t.topic_id}`, label: t.topic_name, value: full(t.publication_count) }))} />
             </Section>
           )}
         </div>
@@ -99,7 +99,7 @@ function NewestPapers({ id, name, link }: { id: string; name: string; link: stri
   return (
     <Section id="papers" title="Newest papers" action={total > items.length && <a href={link}>All {full(total)} papers</a>}>
       {items.length ? <RecordList papers={all ? items : items.slice(0, SHOWN)} highlight={Number(id)} /> : <p className="note">DBLP has no papers for {name}.</p>}
-      {items.length > SHOWN && <button type="button" className="plain more" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show ${items.length}`}</button>}
+      {items.length > SHOWN && <MoreItemsButton expanded={all} label={all ? 'Show fewer' : `Show ${items.length}`} listName="newest papers" onClick={() => setAll(!all)} />}
     </Section>
   )
 }

@@ -35,15 +35,15 @@ function TopicPage({ t }: { t: Profile }) {
             ]} />
           </Section>
           <Section title="Most papers on this topic" note="Researchers, all years">
-            <RankList items={t.top_researchers.map(a => ({ key: a.author_id, href: `/authors/${a.author_id}`, label: a.name, value: full(a.papers) }))} />
+            <RankList listName="researchers" items={t.top_researchers.map(a => ({ key: a.author_id, href: `/authors/${a.author_id}`, label: a.name, value: full(a.papers) }))} />
           </Section>
         </div>
         <div>
           <Section title="Main venues">
-            <RankList items={t.top_venues.map(v => ({ key: v.venue_id, href: `/venues/${v.venue_id}`, label: v.name, value: full(v.papers) }))} />
+            <RankList listName="main venues" items={t.top_venues.map(v => ({ key: v.venue_id, href: `/venues/${v.venue_id}`, label: v.name, value: full(v.papers) }))} />
           </Section>
           <Section title="Related topics" note="Papers that match both">
-            <RankList empty="No papers match another topic." items={t.related_topics.map(r => ({ key: r.topic_id, href: `/topics/${r.topic_id}`, label: r.topic_name, value: full(r.shared_papers) }))} />
+            <RankList listName="related topics" empty="No papers match another topic." items={t.related_topics.map(r => ({ key: r.topic_id, href: `/topics/${r.topic_id}`, label: r.topic_name, value: full(r.shared_papers) }))} />
           </Section>
         </div>
       </Columns>

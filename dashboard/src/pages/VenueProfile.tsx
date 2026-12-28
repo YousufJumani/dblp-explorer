@@ -45,11 +45,11 @@ function VenuePage({ v }: { v: Profile }) {
         </div>
         <div>
           <Section title="Most papers here" note="Researchers, all years">
-            <RankList empty="No researchers recorded." items={v.top_authors.map(a => ({ key: a.author_id, href: `/authors/${a.author_id}`, label: a.name, value: full(a.papers) }))} />
+            <RankList listName="researchers" empty="No researchers recorded." items={v.top_authors.map(a => ({ key: a.author_id, href: `/authors/${a.author_id}`, label: a.name, value: full(a.papers) }))} />
           </Section>
           {v.top_topics && v.top_topics.length > 0 && (
             <Section title="Topics" note="Matched from words in the titles">
-              <RankList items={v.top_topics.map(t => ({ key: t.topic_id, href: `/topics/${t.topic_id}`, label: t.topic_name, value: full(t.publication_count) }))} />
+              <RankList listName="topics" items={v.top_topics.map(t => ({ key: t.topic_id, href: `/topics/${t.topic_id}`, label: t.topic_name, value: full(t.publication_count) }))} />
             </Section>
           )}
         </div>

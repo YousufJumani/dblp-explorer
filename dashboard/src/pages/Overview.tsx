@@ -26,7 +26,7 @@ export default function Overview() {
       <Columns>
         <PapersPerYear />
         <Section title="Largest venues" note="Papers in DBLP, all years" action={<a href="/venues">All venues</a>}>
-          {venues.data ? <RankList items={venues.data.map(v => ({ key: v.venue_id, href: `/venues/${v.venue_id}`, label: v.name, value: full(v.papers) }))} /> : <Loading {...venues} lines={8} />}
+          {venues.data ? <RankList listName="largest venues" items={venues.data.map(v => ({ key: v.venue_id, href: `/venues/${v.venue_id}`, label: v.name, value: full(v.papers) }))} /> : <Loading {...venues} lines={8} />}
         </Section>
       </Columns>
       {o ? (
@@ -155,7 +155,7 @@ function TopResearchers() {
   const state = useResource('overview:authors', api.authors)
   return (
     <Section title="Most papers" note="Researchers, all years" action={<a href="/authors">All researchers</a>}>
-      {state.data ? <RankList items={state.data.map(a => ({ key: a.author_id, href: `/authors/${a.author_id}`, label: a.name, value: full(a.papers) }))} /> : <Loading {...state} lines={8} />}
+      {state.data ? <RankList listName="researchers" items={state.data.map(a => ({ key: a.author_id, href: `/authors/${a.author_id}`, label: a.name, value: full(a.papers) }))} /> : <Loading {...state} lines={8} />}
     </Section>
   )
 }
