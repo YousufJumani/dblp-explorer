@@ -92,10 +92,10 @@ function Growth({ filters, onChange }: { filters: typeof DEFAULTS; onChange: (ch
           { label: recent, value: r => r.recent_publications },
           { label: 'Change (%)', value: r => r.growth_rate },
         ]} />}>
-        {!state.data ? <Loading {...state} lines={10} />
-          : state.data.total > 0 && offset >= state.data.total ? <PastLastPage onFirstPage={() => onChange({ offset: '0' })} />
-          : <>
-          <DataTable rows={state.data.items} rowKey={r => r.id} caption="Venues by growth" sort={sort}
+        {!page ? <Loading {...state} lines={10} />
+          : page.total > 0 && offset >= page.total ? <PastLastPage onFirstPage={() => onChange({ offset: '0' })} />
+          : <div aria-busy={!state.data}>
+          <DataTable rows={page.items} rowKey={r => r.id} caption="Venues by growth" sort={sort}
             onSort={(key, order) => onChange({ sort: key as SortKey, order, offset: '0' })}
             columns={[
               { key: 'name', label: 'Venue', render: r => <a href={`/venues/${r.id}`}>{r.name}</a>, value: r => r.name },
