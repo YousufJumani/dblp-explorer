@@ -22,3 +22,14 @@ test('a new numeric column starts descending and toggles on repeat', () => {
   expect(nextSortOrder({ key: 'papers', order: 'desc' }, 'papers', true)).toBe('asc')
   expect(nextSortOrder({ key: 'papers', order: 'asc' }, 'papers', true)).toBe('desc')
 })
+
+test('page fields start valid and have separate live regions for their messages', () => {
+  const html = renderToStaticMarkup(<>
+    <Pagination label="papers" total={9474} offset={0} limit={20} onChange={() => {}} />
+    <Pagination label="researchers" total={30} offset={0} limit={20} onChange={() => {}} />
+  </>)
+  expect(html).not.toContain('aria-invalid="true"')
+  expect(html).not.toContain('aria-describedby')
+  const ids = Array.from(html.matchAll(/<span id="([^"]+)" role="status"/g), match => match[1])
+  expect(new Set(ids).size).toBe(2)
+})
