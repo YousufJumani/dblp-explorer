@@ -94,7 +94,7 @@ function Growth({ filters, onChange }: { filters: typeof DEFAULTS; onChange: (ch
           : state.data.total > 0 && offset >= state.data.total ? <PastLastPage onFirstPage={() => onChange({ offset: '0' })} />
           : <>
           <DataTable rows={state.data.items} rowKey={r => r.id} caption="Venues by growth" sort={sort}
-            onSort={key => onChange({ sort: key as SortKey, order: sort.key === key && sort.order === 'desc' ? 'asc' : 'desc', offset: '0' })}
+            onSort={(key, order) => onChange({ sort: key as SortKey, order, offset: '0' })}
             columns={[
               { key: 'name', label: 'Venue', render: r => <a href={`/venues/${r.id}`}>{r.name}</a>, value: r => r.name },
               { key: 'historical_publications', label: `Papers ${earlier}`, wide: true, render: r => full(r.historical_publications), value: r => r.historical_publications, numeric: true },
